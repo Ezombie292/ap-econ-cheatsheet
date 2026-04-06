@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Economics Cheat Sheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #eef0f6;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 28px 24px 48px;
+  }
+
+  /* ── SUBJECT SWITCHER ── */
+  .subject-switcher {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 28px;
+  }
+  .switch-btn {
+    padding: 9px 32px;
+    border: 1.5px solid #c8cce0;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.15s;
+  }
+  .switch-btn:first-child { border-radius: 8px 0 0 8px; }
+  .switch-btn:last-child  { border-radius: 0 8px 8px 0; border-left: none; }
+  .switch-btn.on-macro { background: #1a2c5b; color: #fff; border-color: #1a2c5b; }
+  .switch-btn.on-micro { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+
+  /* ── SUBJECT PANEL ── */
+  .subject { display: none; }
+  .subject.active { display: block; }
+
+  /* ── HEADER ── */
+  .sheet-title {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .sheet-sub {
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 22px;
+  }
+
+  /* ── UNIT SELECTOR GRID ── */
+  .unit-selector {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .unit-btn {
+    background: #fff;
+    border: 1.5px solid #d1d5e8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .unit-btn:hover { border-color: var(--uc); background: #f8f9ff; }
+  .unit-btn.selected { border-color: var(--uc); border-width: 2px; background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--uc) 15%, transparent); }
+  .unit-btn-num { font-size: 10px; font-weight: 700; color: var(--uc); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
+  .unit-btn-title { font-size: 11.5px; font-weight: 700; color: #1e293b; line-height: 1.3; }
+  .unit-btn-desc { font-size: 10px; color: #94a3b8; margin-top: 2px; line-height: 1.3; }
+
+  /* ── INFO BANNER ── */
+  .info-banner {
+    background: #1a2c5b;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    color: #fff;
+  }
+  .info-banner-title { font-size: 14px; font-weight: 700; color: #7eb3ff; margin-bottom: 6px; }
+  .info-banner-body { font-size: 12.5px; color: #c8d8f0; line-height: 1.6; }
+  .info-banner-tip { font-size: 11px; color: #8899bb; margin-top: 6px; font-style: italic; }
+
+  /* ── GRAPH AREA ── */
+  .graphs-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .graph-card {
+    background: #fff;
+    border: 1px solid #d1d5e8;
+    border-radius: 10px;
+    padding: 16px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .graph-title { font-size: 13px; font-weight: 700; color: #0f172a; text-align: center; margin-bottom: 2px; }
+  .graph-axes { font-size: 10px; color: #94a3b8; text-align: center; margin-bottom: 10px; }
+  .graph-card svg { width: 100%; height: auto; }
+
+  /* ── CONCEPT CARDS ── */
+  .concepts-row { display: grid; gap: 12px; }
+  .concepts-row.cols-6 { grid-template-columns: repeat(6, 1fr); }
+  .concepts-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .concepts-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .concept-card {
+    background: #fff;
+    border: 1px solid #d1d5e8;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .concept-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--uc);
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e8eaf2;
+  }
+  .concept-body { font-size: 11px; color: #374151; line-height: 1.65; }
+  .concept-body ul { list-style: none; }
+  .concept-body li { padding: 2px 0 2px 11px; position: relative; border-bottom: 1px solid #f1f3f9; }
+  .concept-body li:last-child { border-bottom: none; }
+  .concept-body li::before { content: '›'; position: absolute; left: 0; color: var(--uc); font-weight: 700; }
+  .kw { font-weight: 700; color: #0f172a; }
+
+  /* ── FORMULA PILLS ── */
+  .fpills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e8eaf2; }
+  .fp {
+    padding: 2px 8px;
+    background: color-mix(in srgb, var(--uc) 8%, #fff);
+    border: 1px solid color-mix(in srgb, var(--uc) 30%, transparent);
+    color: var(--uc);
+    font-family: 'Courier New', monospace;
+    font-size: 9.5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  /* ── TIPS BAR ── */
+  .tips-bar { background: #fff; border: 1px solid #d1d5e8; border-radius: 10px; overflow: hidden; margin-top: 18px; }
+  .tips-head { background: #f8f9ff; border-bottom: 1px solid #d1d5e8; padding: 9px 16px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #f59e0b; }
+  .tips-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tip { padding: 12px 14px; border-right: 1px solid #e8eaf2; font-size: 11px; color: #475569; line-height: 1.6; }
+  .tip:last-child { border-right: none; }
+  .tip strong { display: block; color: #f59e0b; font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 3px; }
+
+  /* ── CONCEPT SUMMARY CARDS (bottom row like the site) ── */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .summary-card {
+    background: #fff;
+    border: 1px solid #d1d5e8;
+    border-radius: 8px;
+    padding: 12px 12px;
+  }
+  .summary-title { font-size: 11.5px; font-weight: 700; color: var(--uc); margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid #eef0f6; }
+  .summary-body { font-size: 10.5px; color: #374151; line-height: 1.6; }
+
+  @media (max-width: 1100px) {
+    .unit-selector { grid-template-columns: repeat(3, 1fr); }
+    .graphs-row { grid-template-columns: repeat(2, 1fr); }
+    .concepts-row.cols-3 { grid-template-columns: repeat(2, 1fr); }
+    .summary-row { grid-template-columns: repeat(3, 1fr); }
+    .tips-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .unit-selector { grid-template-columns: repeat(2, 1fr); }
+    .graphs-row { grid-template-columns: 1fr; }
+    .concepts-row.cols-3, .concepts-row.cols-2 { grid-template-columns: 1fr; }
+    .summary-row { grid-template-columns: repeat(2, 1fr); }
+    .tips-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="subject-switcher">
+  <button class="switch-btn on-macro" id="btn-macro" onclick="showSubject('macro')">AP Macroeconomics</button>
+  <button class="switch-btn" id="btn-micro" onclick="showSubject('micro')">AP Microeconomics</button>
+</div>
+
+<div style="background:#fff;border:1px solid #d1d5e8;border-radius:10px;padding:13px 20px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:18px;">🎧</span>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#0f172a;">Pro-tip: Use Quizlet audio speaker mode on random shuffle</div>
+      <div style="font-size:11px;color:#64748b;margin-top:1px;">Listen to the flashcards on repeat until every term is ingrained in your mind — most effective right before sleep or during a workout.</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-shrink:0;">
+    <a href="https://quizlet.com/1164654331/ap-macroeconomics-key-terms-flash-cards/?i=4oz7dx&x=1jqt" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#1a2c5b;color:#fff;text-decoration:none;border-radius:7px;font-size:12px;font-weight:600;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Macro Flashcards
+    </a>
+    <a href="https://quizlet.com/1164655814/ap-microeconomics-key-terms-flash-cards/?i=4oz7dx&x=1jqt" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#7c3aed;color:#fff;text-decoration:none;border-radius:7px;font-size:12px;font-weight:600;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Micro Flashcards
+    </a>
+    <a href="https://ezombie292.github.io/AP-Macro-Unit-5/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#0f172a;color:#7eb3ff;border:1px solid #2e3d5b;text-decoration:none;border-radius:7px;font-size:12px;font-weight:600;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Macro Unit 5 Interactive
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MACROECONOMICS ═══════════════════════════════ -->
+<div class="subject active" id="subj-macro">
+
+  <div class="sheet-title">AP Macroeconomics — Complete Cheat Sheet</div>
+  <div class="sheet-sub">All 6 Units · Click a unit to view its content</div>
+
+  <div class="unit-selector">
+    <div class="unit-btn selected" style="--uc:#f97316" onclick="sel('macro',0,this)"><div class="unit-btn-num">Unit 1</div><div class="unit-btn-title">Basic Concepts</div><div class="unit-btn-desc">Scarcity, OC, PPC, trade</div></div>
+    <div class="unit-btn" style="--uc:#3b82f6" onclick="sel('macro',1,this)"><div class="unit-btn-num">Unit 2</div><div class="unit-btn-title">Indicators & Business Cycle</div><div class="unit-btn-desc">GDP, unemployment, CPI</div></div>
+    <div class="unit-btn" style="--uc:#10b981" onclick="sel('macro',2,this)"><div class="unit-btn-num">Unit 3</div><div class="unit-btn-title">National Income & Prices</div><div class="unit-btn-desc">AD, AS, multipliers, fiscal</div></div>
+    <div class="unit-btn" style="--uc:#f59e0b" onclick="sel('macro',3,this)"><div class="unit-btn-num">Unit 4</div><div class="unit-btn-title">Financial Sector</div><div class="unit-btn-desc">Money, banks, monetary policy</div></div>
+    <div class="unit-btn" style="--uc:#ec4899" onclick="sel('macro',4,this)"><div class="unit-btn-num">Unit 5</div><div class="unit-btn-title">Long-Run Stabilization</div><div class="unit-btn-desc">Phillips curve, crowding out</div></div>
+    <div class="unit-btn" style="--uc:#8b5cf6" onclick="sel('macro',5,this)"><div class="unit-btn-num">Unit 6</div><div class="unit-btn-title">Open Economy & Trade</div><div class="unit-btn-desc">Exchange rates, BOP, tariffs</div></div>
+  </div>
+
+  <!-- U1 -->
+  <div id="macro-0">
+    <div class="info-banner"><div class="info-banner-title">Unit 1 — Basic Economic Concepts</div><div class="info-banner-body">All economics starts with scarcity: unlimited wants, limited resources. The PPC visualizes trade-offs and efficiency. Comparative advantage (lower opportunity cost) determines who should specialize and trade — not absolute advantage.</div><div class="info-banner-tip">FRQ tip: define opportunity cost as what is given up, not just "the cost." Always express it in terms of the other good.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#f97316"><div class="concept-title">Scarcity & Factors of Production</div><div class="concept-body"><ul><li><span class="kw">Scarcity</span> — limited resources, unlimited wants; forces all economic choices</li><li><span class="kw">4 Factors:</span> land (natural resources), labor, capital, entrepreneurship</li><li><span class="kw">Opportunity cost</span> = value of the next best alternative foregone</li><li>OC = explicit costs (cash paid) + implicit costs (foregone earnings)</li><li><span class="kw">Efficiency</span> — max output with minimum resource use</li><li><span class="kw">Free market</span> (private, S&D-determined prices) vs <span class="kw">command economy</span> (gov-set prices)</li></ul><div class="fpills"><span class="fp">OC = Explicit + Implicit Costs</span></div></div></div>
+      <div class="concept-card" style="--uc:#f97316"><div class="concept-title">PPC & Efficiency Types</div><div class="concept-body"><ul><li><span class="kw">PPC</span> — all efficient output combos of two goods given fixed resources</li><li><span class="kw">Productive efficiency</span> — any point ON the PPC (costs minimized)</li><li><span class="kw">Allocative efficiency</span> — the specific point on PPC society most desires</li><li>Inside PPC = inefficient; outside = currently unattainable</li><li>PPC shifts outward with more resources or better technology</li><li>Law of diminishing returns: as one input ↑, marginal output ↓ (short run)</li></ul></div></div>
+      <div class="concept-card" style="--uc:#f97316"><div class="concept-title">Comparative vs. Absolute Advantage</div><div class="concept-body"><ul><li><span class="kw">Absolute advantage</span> — produces MORE of a good with same resources</li><li><span class="kw">Comparative advantage</span> — produces a good at LOWER opportunity cost</li><li>Specialize and trade based on comparative advantage (not absolute)</li><li>Both parties gain from trade when each specializes by comparative advantage</li><li>Terms of trade must fall between each country's OC for mutual benefit</li></ul><div class="fpills"><span class="fp">Comp. Adv = Lower OC</span><span class="fp">Trade price: between both OCs</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- U2 -->
+  <div id="macro-1" style="display:none">
+    <div class="info-banner"><div class="info-banner-title">Unit 2 — Economic Indicators & Business Cycle</div><div class="info-banner-body">GDP measures the size of the economy. rGDP adjusts for inflation to measure real growth. Unemployment and CPI indicate labor market health and price stability. The economy fluctuates around long-run full-employment output (Yf) through expansions and recessions.</div><div class="info-banner-tip">GDP = C+I+G+Xn (expenditure) = W+i+r+p (income). Both approaches yield the same answer. GDP excludes transfer payments, used goods, and non-market activity.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#3b82f6"><div class="concept-title">GDP</div><div class="concept-body"><ul><li><span class="kw">GDP</span> — dollar value of all <em>final</em> goods/services produced within borders in 1 year</li><li>Excluded: illegal activity, unpaid work, transfer payments, intermediate goods</li><li><span class="kw">rGDP</span> — GDP adjusted for inflation; true measure of economic growth</li><li><span class="kw">GDP per capita</span> = GDP ÷ population (living standard proxy)</li><li>Circular flow: factor markets + product markets operating through voluntary exchange</li></ul><div class="fpills"><span class="fp">GDP = C+I+G+Xn</span><span class="fp">rGDP = GDP/deflator×100</span></div></div></div>
+      <div class="concept-card" style="--uc:#3b82f6"><div class="concept-title">Unemployment</div><div class="concept-body"><ul><li><span class="kw">Labor force</span> — all people able AND willing to work</li><li><span class="kw">Cyclical</span> — caused by recessions (demand-deficient unemployment)</li><li><span class="kw">Frictional</span> — transitioning between jobs (normal, short-term)</li><li><span class="kw">Structural</span> — skills mismatch; jobs permanently changed or eliminated</li><li><span class="kw">NRU</span> ≈ 4–6% — full employment; zero cyclical unemployment</li><li>Recessionary gap = output below Yf; Inflationary gap = output above Yf</li></ul></div></div>
+      <div class="concept-card" style="--uc:#3b82f6"><div class="concept-title">Inflation & Price Level</div><div class="concept-body"><ul><li><span class="kw">CPI</span> = (current market basket ÷ base year basket) × 100</li><li><span class="kw">Market basket</span> — representative sample of typical household purchases</li><li><span class="kw">GDP deflator</span> — broader measure; covers all domestically produced goods</li><li><span class="kw">Inflation</span> = rising price level; reduces purchasing power of money</li><li><span class="kw">Deflation</span> = falling price level; can cause economic stagnation</li></ul><div class="fpills"><span class="fp">CPI = (curr basket/base basket)×100</span><span class="fp">Inflation% = (new-old)/old×100</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- U3 -->
+  <div id="macro-2" style="display:none">
+    <div class="info-banner"><div class="info-banner-title">Unit 3 — National Income & Price Determination (AD/AS Model)</div><div class="info-banner-body">The AD/AS model is the core framework of macroeconomics. AD shifts from changes in spending components. SRAS shifts from cost/productivity changes. LRAS is vertical at full employment. Fiscal policy uses government spending and taxes to shift AD via the multiplier effect.</div><div class="info-banner-tip">Multiplier effect: an initial $1 change in spending creates more than $1 of total GDP change. The spending multiplier (1/MPS) is always larger in absolute value than the tax multiplier (−MPC/MPS).</div></div>
+    <div class="graphs-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="graph-card"><div class="graph-title">AD / AS Model</div><div class="graph-axes">Price Level vs. rGDP</div>
+        <svg viewBox="0 0 260 210"><defs><marker id="a1" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#333" stroke-width="1"/></marker></defs>
+          <line x1="35" y1="10" x2="35" y2="178" stroke="#333" stroke-width="1.5" marker-end="url(#a1)"/>
+          <line x1="35" y1="178" x2="245" y2="178" stroke="#333" stroke-width="1.5" marker-end="url(#a1)"/>
+          <text x="12" y="14" font-size="10" font-weight="700" fill="#333">PL</text>
+          <text x="230" y="192" font-size="10" font-weight="700" fill="#333">rGDP</text>
+          <line x1="148" y1="18" x2="148" y2="173" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="151" y="28" font-size="9" font-weight="700" fill="#1e3a5f">LRAS</text>
+          <line x1="50" y1="165" x2="240" y2="48" stroke="#22c55e" stroke-width="2.2"/>
+          <text x="222" y="44" font-size="9" font-weight="700" fill="#22c55e">SRAS</text>
+          <line x1="55" y1="50" x2="240" y2="170" stroke="#ef4444" stroke-width="2.2"/>
+          <text x="224" y="178" font-size="9" font-weight="700" fill="#ef4444">AD</text>
+          <circle cx="148" cy="108" r="4" fill="#0f172a"/>
+          <text x="152" y="106" font-size="8" fill="#0f172a" font-style="italic">E₀</text>
+          <line x1="35" y1="108" x2="148" y2="108" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <line x1="148" y1="108" x2="148" y2="178" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <text x="18" y="112" font-size="8" fill="#64748b">PL₀</text>
+          <text x="140" y="190" font-size="8" fill="#64748b">Yf</text>
+        </svg>
+      </div>
+      <div class="graph-card"><div class="graph-title">AD Shifts</div><div class="graph-axes">What moves the AD curve</div>
+        <div style="padding:4px 0;width:100%">
+          <div style="padding:8px 10px;background:#fef2f2;border-radius:6px;border:1px solid #fca5a5;margin-bottom:7px;font-size:10.5px"><strong style="color:#dc2626">AD shifts RIGHT (↑)</strong><div style="color:#374151;margin-top:3px;line-height:1.7">↑ Consumer confidence &amp; spending<br>↑ Business investment<br>↑ Government spending (↑G)<br>↓ Taxes (↓T)<br>↑ Net exports (Xn) / weaker currency</div></div>
+          <div style="padding:8px 10px;background:#eff6ff;border-radius:6px;border:1px solid #bfdbfe;font-size:10.5px"><strong style="color:#1d4ed8">AD shifts LEFT (↓)</strong><div style="color:#374151;margin-top:3px;line-height:1.7">↓ Consumer confidence<br>↓ Business investment<br>↓ Government spending (↓G)<br>↑ Taxes (↑T)<br>↓ Net exports / stronger currency</div></div>
+        </div>
+      </div>
+      <div class="graph-card"><div class="graph-title">Multipliers</div><div class="graph-axes">Spending chain effect on GDP</div>
+        <div style="padding:4px 0;width:100%">
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px">
+            <tr style="background:#f8faff"><th style="padding:5px 7px;border-bottom:1px solid #e2e8f0;color:#1e3a5f;text-align:left">Formula</th><th style="padding:5px 7px;border-bottom:1px solid #e2e8f0;color:#1e3a5f;text-align:left">Notes</th></tr>
+            <tr><td style="padding:5px 7px;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#3730a3;font-weight:600">MPC = ΔC/ΔI</td><td style="padding:5px 7px;border-bottom:1px solid #f1f5f9;color:#475569">Fraction of income spent</td></tr>
+            <tr><td style="padding:5px 7px;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#3730a3;font-weight:600">MPS = 1 − MPC</td><td style="padding:5px 7px;border-bottom:1px solid #f1f5f9;color:#475569">MPC + MPS = 1 always</td></tr>
+            <tr><td style="padding:5px 7px;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#3730a3;font-weight:600">Spend. Mult = 1/MPS</td><td style="padding:5px 7px;border-bottom:1px solid #f1f5f9;color:#475569">Larger effect on GDP</td></tr>
+            <tr><td style="padding:5px 7px;font-family:monospace;color:#3730a3;font-weight:600">Tax Mult = −MPC/MPS</td><td style="padding:5px 7px;color:#475569">Smaller (some is saved)</td></tr>
+          </table>
+          <div style="margin-top:8px;padding:7px 9px;background:#fef3c7;border-radius:5px;border:1px solid #fde68a;font-size:10px;color:#92400e"><strong>Key:</strong> Tax multiplier is always smaller in absolute value than spending multiplier because part of a tax cut is saved, not spent.</div>
+        </div>
+      </div>
+    </div>
+    <div class="concepts-row cols-3" style="margin-top:0">
+      <div class="concept-card" style="--uc:#10b981"><div class="concept-title">SRAS Shifters</div><div class="concept-body"><ul><li>Resource/input prices (wages, oil, materials) — inversely affect SRAS</li><li>Government regulations and taxes on producers</li><li>Productivity and technology improvements</li><li>Inflationary gap → wages↑ → SRAS shifts left back to Yf (LR self-correction)</li><li>Recessionary gap → wages↓ → SRAS shifts right back to Yf</li></ul></div></div>
+      <div class="concept-card" style="--uc:#10b981"><div class="concept-title">LRAS & Economic Growth</div><div class="concept-body"><ul><li><span class="kw">LRAS</span> — vertical at NRU/Yf; long-run production capacity</li><li>LRAS shifts right with: more capital, better technology, more labor, better institutions</li><li>In the long run, economy self-corrects to Yf through wage/price adjustments</li><li>LRAS shift right = sustained economic growth (higher rGDP at all price levels)</li></ul></div></div>
+      <div class="concept-card" style="--uc:#10b981"><div class="concept-title">Fiscal Policy</div><div class="concept-body"><ul><li><span class="kw">Expansionary:</span> ↑G or ↓T → AD shifts right → closes recessionary gap</li><li><span class="kw">Contractionary:</span> ↓G or ↑T → AD shifts left → closes inflationary gap</li><li>Tax changes less powerful than spending changes (tax mult &lt; spending mult)</li><li>Policy lags: recognition lag + legislative lag + implementation lag</li></ul><div class="fpills"><span class="fp">Expansionary: AD→ (right)</span><span class="fp">Contractionary: AD← (left)</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- U4 -->
+  <div id="macro-3" style="display:none">
+    <div class="info-banner"><div class="info-banner-title">Unit 4 — Financial Sector</div><div class="info-banner-body">The money market determines the nominal interest rate (Fed's tool). The loanable funds market determines the real interest rate (savings &amp; investment). The Fed uses open market operations to shift the money supply, influencing interest rates, investment, and ultimately AD.</div><div class="info-banner-tip">Key distinction: Money Market = nominal IR, controlled by Fed. Loanable Funds Market = real IR, driven by private savings and investment demand. Both matter — know when to use each.</div></div>
+    <div class="graphs-row" style="grid-template-columns:1fr 1fr">
+      <div class="graph-card"><div class="graph-title">Money Market</div><div class="graph-axes">n.i.r. vs. Quantity of Money</div>
+        <svg viewBox="0 0 220 190"><defs><marker id="a2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#333" stroke-width="1"/></marker></defs>
+          <line x1="30" y1="10" x2="30" y2="163" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+          <line x1="30" y1="163" x2="200" y2="163" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+          <text x="8" y="14" font-size="9" font-weight="700" fill="#333">n.i.r.</text>
+          <text x="183" y="176" font-size="9" font-weight="700" fill="#333">Q<tspan font-size="7" dy="2">M</tspan></text>
+          <line x1="108" y1="15" x2="108" y2="158" stroke="#22c55e" stroke-width="2.5"/>
+          <text x="111" y="26" font-size="9" font-weight="700" fill="#22c55e">S<tspan font-size="7" dy="2">M</tspan></text>
+          <line x1="44" y1="28" x2="178" y2="148" stroke="#ef4444" stroke-width="2"/>
+          <text x="162" y="155" font-size="9" font-weight="700" fill="#ef4444">D<tspan font-size="7" dy="2">M</tspan></text>
+          <circle cx="108" cy="88" r="3.5" fill="#0f172a"/>
+          <text x="112" y="86" font-size="8" fill="#0f172a" font-style="italic">E₀</text>
+          <line x1="30" y1="88" x2="108" y2="88" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <text x="13" y="92" font-size="8" fill="#64748b">i₀</text>
+        </svg>
+      </div>
+      <div class="graph-card"><div class="graph-title">Loanable Funds Market</div><div class="graph-axes">r.i.r. vs. Quantity of Loanable Funds</div>
+        <svg viewBox="0 0 220 190"><defs><marker id="a3" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#333" stroke-width="1"/></marker></defs>
+          <line x1="30" y1="10" x2="30" y2="163" stroke="#333" stroke-width="1.5" marker-end="url(#a3)"/>
+          <line x1="30" y1="163" x2="200" y2="163" stroke="#333" stroke-width="1.5" marker-end="url(#a3)"/>
+          <text x="8" y="14" font-size="9" font-weight="700" fill="#333">r.i.r.</text>
+          <text x="180" y="176" font-size="9" font-weight="700" fill="#333">Q<tspan font-size="7" dy="2">LF</tspan></text>
+          <line x1="44" y1="150" x2="178" y2="25" stroke="#22c55e" stroke-width="2"/>
+          <text x="160" y="22" font-size="9" font-weight="700" fill="#22c55e">SLF</text>
+          <line x1="44" y1="28" x2="178" y2="148" stroke="#ef4444" stroke-width="2"/>
+          <text x="162" y="155" font-size="9" font-weight="700" fill="#ef4444">DLF</text>
+          <circle cx="111" cy="89" r="3.5" fill="#0f172a"/>
+          <text x="115" y="87" font-size="8" fill="#0f172a" font-style="italic">E₀</text>
+          <line x1="30" y1="89" x2="111" y2="89" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <text x="13" y="93" font-size="8" fill="#64748b">r₀</text>
+        </svg>
+      </div>
+    </div>
+    <div class="concepts-row cols-3" style="margin-top:0">
+      <div class="concept-card" style="--uc:#f59e0b"><div class="concept-title">Money Supply & Banking</div><div class="concept-body"><ul><li><span class="kw">Liquidity</span> — speed asset converts to cash; bond prices &amp; IR move inversely</li><li>3 functions of money: medium of exchange, unit of account, store of value</li><li>M1 (cash + checking) vs M2 (M1 + savings + CDs)</li><li><span class="kw">Fractional reserve banking</span> — banks lend out excess reserves, expanding money supply</li><li><span class="kw">Money multiplier</span> = 1 ÷ reserve requirement (maximum expansion)</li></ul><div class="fpills"><span class="fp">Money Mult = 1/rr</span><span class="fp">MB = Currency + Reserves</span></div></div></div>
+      <div class="concept-card" style="--uc:#f59e0b"><div class="concept-title">Monetary Policy</div><div class="concept-body"><ul><li>Tools: open market operations, reserve ratio, discount rate, interest on reserves</li><li><span class="kw">Expansionary:</span> Fed buys bonds → MS↑ → nIR↓ → Investment↑ → AD↑</li><li><span class="kw">Contractionary:</span> Fed sells bonds → MS↓ → nIR↑ → Investment↓ → AD↓</li><li><span class="kw">US (Ample Reserves)</span> — Fed targets interest on reserves as primary tool</li><li>Monetary policy has shorter lags than fiscal policy</li></ul></div></div>
+      <div class="concept-card" style="--uc:#f59e0b"><div class="concept-title">Fisher Equation & Interest Rates</div><div class="concept-body"><ul><li><span class="kw">Fisher equation:</span> Nominal IR = Real IR + Expected inflation</li><li>Interest rate = opportunity cost of holding money vs earning on bonds</li><li>Bond prices and interest rates always move in opposite directions</li><li>Loanable funds: borrowers (DLF, inverse to rIR) vs savers (SLF, positive to rIR)</li><li>Gov deficit spending → DLF↑ → rIR↑ → crowding out of private investment</li></ul><div class="fpills"><span class="fp">Nominal IR = Real IR + π</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- U5 -->
+  <div id="macro-4" style="display:none">
+    <div class="info-banner"><div class="info-banner-title">Unit 5 — Long-Run Consequences of Stabilization Policies</div><div class="info-banner-body">The Phillips curve shows the SR inflation-unemployment trade-off, but no LR trade-off exists. Government deficits crowd out private investment via higher real interest rates. Quantity theory links money supply growth to inflation. The economy self-corrects to full employment in the long run through wage/price adjustments.</div><div class="info-banner-tip">SRPC mirrors AD/AS: AD shift = move ALONG SRPC. SRAS shift = SHIFT the SRPC (in opposite direction). Changes in NRU shift the LRPC. Always vertical at NRU in the long run.</div></div>
+    <div class="graphs-row" style="grid-template-columns:1fr 1fr">
+      <div class="graph-card"><div class="graph-title">Phillips Curve</div><div class="graph-axes">Inflation % vs. Unemployment %</div>
+        <svg viewBox="0 0 250 200"><defs><marker id="a4" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#333" stroke-width="1"/></marker></defs>
+          <line x1="35" y1="10" x2="35" y2="172" stroke="#333" stroke-width="1.5" marker-end="url(#a4)"/>
+          <line x1="35" y1="172" x2="230" y2="172" stroke="#333" stroke-width="1.5" marker-end="url(#a4)"/>
+          <text x="8" y="14" font-size="9" font-weight="700" fill="#333">inf.%</text>
+          <text x="210" y="185" font-size="9" font-weight="700" fill="#333">UR%</text>
+          <line x1="138" y1="15" x2="138" y2="167" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="141" y="26" font-size="9" font-weight="700" fill="#1e3a5f">LRPC</text>
+          <path d="M52,28 Q100,80 220,158" fill="none" stroke="#3b82f6" stroke-width="2.2"/>
+          <text x="204" y="165" font-size="9" font-weight="700" fill="#3b82f6">SRPC</text>
+          <circle cx="138" cy="97" r="3.5" fill="#0f172a"/>
+          <text x="142" y="95" font-size="8" fill="#0f172a">1</text>
+          <line x1="35" y1="97" x2="138" y2="97" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <line x1="138" y1="97" x2="138" y2="172" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <text x="17" y="100" font-size="8" fill="#64748b">π₀</text>
+          <text x="127" y="185" font-size="8" fill="#64748b">NRU</text>
+        </svg>
+      </div>
+      <div class="graph-card"><div class="graph-title">SRPC Rules</div><div class="graph-axes">What moves vs. shifts the curve</div>
+        <div style="width:100%;padding:4px 0">
+          <div style="margin-bottom:7px;padding:8px 10px;background:#eff6ff;border-radius:6px;border:1px solid #bfdbfe;font-size:10.5px"><strong style="color:#1d4ed8">AD shift → Move ALONG SRPC</strong><div style="color:#374151;margin-top:3px">Expansionary: up-left (↑inf, ↓UR)<br>Contractionary: down-right (↓inf, ↑UR)</div></div>
+          <div style="margin-bottom:7px;padding:8px 10px;background:#fdf4ff;border-radius:6px;border:1px solid #e9d5ff;font-size:10.5px"><strong style="color:#7c3aed">SRAS shift → SHIFT the SRPC (opposite)</strong><div style="color:#374151;margin-top:3px">SRAS← (stagflation) → SRPC shifts UP<br>SRAS→ → SRPC shifts DOWN</div></div>
+          <div style="padding:8px 10px;background:#f0fdf4;border-radius:6px;border:1px solid #86efac;font-size:10.5px"><strong style="color:#16a34a">NRU changes → shift the LRPC</strong><div style="color:#374151;margin-top:3px">Better job matching → NRU↓ → LRPC←</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="concepts-row cols-3" style="margin-top:0">
+      <div class="concept-card" style="--uc:#ec4899"><div class="concept-title">Crowding Out Effect</div><div class="concept-body"><ul><li>Gov deficit spending → borrows in loanable funds market → DLF shifts right</li><li>DLF↑ → real IR↑ → private investment (Ig) ↓ → partially offsets fiscal expansion</li><li>This limits effectiveness of expansionary fiscal policy</li><li><span class="kw">Budget deficit</span> = spending &gt; tax revenue (adds to national debt)</li><li><span class="kw">Budget surplus</span> = revenue &gt; spending (reduces national debt)</li></ul><div class="fpills"><span class="fp">Deficit→DLF↑→rIR↑→Ig↓→AD↓</span></div></div></div>
+      <div class="concept-card" style="--uc:#ec4899"><div class="concept-title">Stagflation & Self-Correction</div><div class="concept-body"><ul><li><span class="kw">Stagflation</span> — high inflation AND high unemployment (SRAS shifts left)</li><li>Caused by negative supply shocks (oil price spike, input cost surge)</li><li><span class="kw">LR recession self-correction:</span> wages↓ → SRAS→ → back to Yf (lower PL)</li><li><span class="kw">LR inflation self-correction:</span> wages↑ → SRAS← → back to Yf (higher PL)</li><li>Self-correction is slow and painful; policy can accelerate it</li></ul></div></div>
+      <div class="concept-card" style="--uc:#ec4899"><div class="concept-title">Long-Run Growth & Quantity Theory</div><div class="concept-body"><ul><li><span class="kw">Quantity theory:</span> M × V = P × Y — inflation ∝ money supply growth rate</li><li><span class="kw">Economic growth</span> = sustained increase in rGDP over time</li><li><span class="kw">Labor productivity</span> = output per worker; driven by physical + human capital</li><li><span class="kw">Supply-side growth</span> — increase LRAS (tax cuts, deregulation, invest in capital)</li><li><span class="kw">Demand-side growth</span> — stimulate AD (gov spending, lower taxes)</li></ul><div class="fpills"><span class="fp">M × V = P × Y</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- U6 -->
+  <div id="macro-5" style="display:none">
+    <div class="info-banner"><div class="info-banner-title">Unit 6 — Open Economy: International Trade & Finance</div><div class="info-banner-body">The open economy links domestic markets to the rest of the world. Exchange rate changes affect net exports and AD. A current account deficit is always offset by a capital account surplus (BOP always = 0). Tariffs protect domestic producers but create deadweight loss and reduce consumer surplus.</div><div class="info-banner-tip">Chain: domestic rIR↑ → foreign capital flows in → demand for domestic currency↑ → currency appreciates → exports↓, imports↑ → Xn↓ → AD shifts left.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#8b5cf6"><div class="concept-title">Balance of Payments</div><div class="concept-body"><ul><li><span class="kw">Current account</span> = Xn + income earned (Xi) + transfers (Xt)</li><li>Negative if more local currency flows out than foreign currency received</li><li><span class="kw">Capital account</span> = financial + real investment flows</li><li>Capital account surplus if more capital investments INTO country than out</li><li>Money OUT of country = negative; INTO country = positive</li><li><span class="kw">BOP always = 0:</span> CA deficit ↔ KA surplus (must offset)</li></ul><div class="fpills"><span class="fp">CA + KA = 0 (always)</span></div></div></div>
+      <div class="concept-card" style="--uc:#8b5cf6"><div class="concept-title">Exchange Rates</div><div class="concept-body"><ul><li><span class="kw">Exchange rate</span> — price at which one currency exchanges for another</li><li>Shifted by: consumer tastes, relative income, relative inflation, speculation</li><li><span class="kw">Appreciation</span> — currency value ↑ → exports↓, imports↑, Xn↓, AD↓</li><li><span class="kw">Depreciation</span> — currency value ↓ → exports↑, imports↓, Xn↑, AD↑</li><li>Domestic rIR↑ → foreign investors buy domestic assets → currency appreciates</li></ul><div class="fpills"><span class="fp">Appreciation → Xn↓ → AD↓</span><span class="fp">Depreciation → Xn↑ → AD↑</span></div></div></div>
+      <div class="concept-card" style="--uc:#8b5cf6"><div class="concept-title">Tariffs & Trade Policy</div><div class="concept-body"><ul><li><span class="kw">Tariff</span> — tax on imported goods; raises domestic price above world price</li><li><span class="kw">Revenue tariff</span> — on goods NOT produced domestically (purely for revenue)</li><li><span class="kw">Protective tariff</span> — on goods competing with domestic producers</li><li>Tariff effects: domestic PS↑, CS↓, gov revenue↑, net DWL created</li><li><span class="kw">Quota</span> — quantity limit on imports; same DWL as tariff but zero gov revenue</li></ul></div></div>
+    </div>
+  </div>
+
+  <!-- Summary cards row (bottom, like the site) -->
+  <div class="summary-row">
+    <div class="summary-card" style="--uc:#3b82f6"><div class="summary-title">Monetary Policy Chain</div><div class="summary-body">Fed buys bonds → MS↑ → n.i.r.↓ → Ig↑ → AD↑ → PL↑, rGDP↑ → move along SRPC</div></div>
+    <div class="summary-card" style="--uc:#10b981"><div class="summary-title">Fiscal + Crowding Out</div><div class="summary-body">Gov ↑G → AD↑ but deficit → DLF↑ → r.i.r.↑ → Ig↓ → partially offsets AD↑</div></div>
+    <div class="summary-card" style="--uc:#ec4899"><div class="summary-title">LR Self-Correction</div><div class="summary-body">Recession: wages↓ → SRAS→ → back to Yf. Inflation: wages↑ → SRAS← → back to Yf</div></div>
+    <div class="summary-card" style="--uc:#f59e0b"><div class="summary-title">Phillips ↔ AD/AS</div><div class="summary-body">AD shift = move ALONG SRPC. Supply shock = SHIFT SRPC. LR = on LRPC at NRU</div></div>
+    <div class="summary-card" style="--uc:#8b5cf6"><div class="summary-title">Money Mkt vs Loanable Funds</div><div class="summary-body">Money Mkt: nominal IR, Fed tool. Loanable Funds: real IR, savings &amp; investment</div></div>
+    <div class="summary-card" style="--uc:#f97316"><div class="summary-title">Exchange Rate Chain</div><div class="summary-body">rIR↑ → capital inflow↑ → currency appreciates → Xn↓ → AD↓ → PL↓, rGDP↓</div></div>
+  </div>
+
+  <div class="tips-bar">
+    <div class="tips-head">⚡ AP Macro Exam Tips</div>
+    <div class="tips-grid">
+      <div class="tip"><strong>Graph First</strong>When unsure about a relationship, draw it. Know AD/AS, money market, loanable funds, PPC, and both Phillips curves cold — they appear in MCQ and every FRQ.</div>
+      <div class="tip"><strong>Master the Math</strong>CPI, GDP deflator, spending multiplier, tax multiplier, money multiplier, bank balance sheets. Practice these until they're automatic — free points every exam.</div>
+      <div class="tip"><strong>Know Policy Chains</strong>Expansionary monetary: Fed buys bonds → MS↑ → nIR↓ → Ig↑ → AD↑ → PL↑, rGDP↑ → SRPC moves up-left. Every policy FRQ tests this exact chain.</div>
+      <div class="tip"><strong>Stay Textbook</strong>Don't let real-world knowledge override the model. AP readers want straightforward macro theory answers — the model is always correct, not your intuition.</div>
+    </div>
+  </div>
+
+</div><!-- /macro -->
+
+
+<!-- ═══════════════════════════════ MICROECONOMICS ═══════════════════════════════ -->
+<div class="subject" id="subj-micro">
+
+  <div class="sheet-title">AP Microeconomics — Complete Cheat Sheet</div>
+  <div class="sheet-sub">All 6 Units · Click a unit to view its content</div>
+
+  <div class="unit-selector">
+    <div class="unit-btn selected" style="--uc:#f97316" onclick="sel('micro',0,this)"><div class="unit-btn-num">Unit 1</div><div class="unit-btn-title">Basic Concepts</div><div class="unit-btn-desc">Scarcity, OC, PPC, trade</div></div>
+    <div class="unit-btn" style="--uc:#f97b4f" onclick="sel('micro',1,this)"><div class="unit-btn-num">Unit 2</div><div class="unit-btn-title">Supply & Demand</div><div class="unit-btn-desc">Elasticity, surplus, controls</div></div>
+    <div class="unit-btn" style="--uc:#10b981" onclick="sel('micro',2,this)"><div class="unit-btn-num">Unit 3</div><div class="unit-btn-title">Production & Costs</div><div class="unit-btn-desc">Cost curves, perfect competition</div></div>
+    <div class="unit-btn" style="--uc:#ec4899" onclick="sel('micro',3,this)"><div class="unit-btn-num">Unit 4</div><div class="unit-btn-title">Imperfect Competition</div><div class="unit-btn-desc">Monopoly, oligopoly, game theory</div></div>
+    <div class="unit-btn" style="--uc:#f59e0b" onclick="sel('micro',4,this)"><div class="unit-btn-num">Unit 5</div><div class="unit-btn-title">Factor Markets</div><div class="unit-btn-desc">Labor, MRP, monopsony, unions</div></div>
+    <div class="unit-btn" style="--uc:#8b5cf6" onclick="sel('micro',5,this)"><div class="unit-btn-num">Unit 6</div><div class="unit-btn-title">Market Failure & Gov</div><div class="unit-btn-desc">Externalities, public goods, Gini</div></div>
+  </div>
+
+  <!-- M-U1 -->
+  <div id="micro-0">
+    <div class="info-banner" style="background:#3b0764"><div class="info-banner-title" style="color:#c4b5fd">Unit 1 — Basic Economic Concepts</div><div class="info-banner-body">The same foundation as Macro Unit 1. Scarcity drives all economic decisions. The PPC shows trade-offs and efficiency. Comparative advantage — not absolute advantage — drives specialization and gains from trade.</div><div class="info-banner-tip">Cross-multiply to find OC for comparative advantage tables. Whichever country has the lower OC (input) or higher output per resource = comparative advantage for that good.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#f97316"><div class="concept-title">Scarcity & Opportunity Cost</div><div class="concept-body"><ul><li><span class="kw">Scarcity</span> — unlimited wants, limited resources; requires all economic choices</li><li><span class="kw">4 Factors:</span> land, labor, capital, entrepreneurship</li><li><span class="kw">Opportunity cost</span> = value of the next best alternative given up</li><li>OC = explicit (cash paid) + implicit (foregone earnings/value)</li><li><span class="kw">Efficiency</span> — producing maximum output with minimum resources</li></ul><div class="fpills"><span class="fp">OC = Explicit + Implicit Costs</span></div></div></div>
+      <div class="concept-card" style="--uc:#f97316"><div class="concept-title">PPC Analysis</div><div class="concept-body"><ul><li><span class="kw">PPC</span> — all efficient output combinations of two goods (bowed out = increasing OC)</li><li><span class="kw">Productive efficiency</span> — any point ON the PPC curve</li><li><span class="kw">Allocative efficiency</span> — the specific optimal point on PPC society desires</li><li>Inside = inefficient; outside = currently unattainable</li><li>PPC shifts outward with more resources, better technology, or more labor</li><li><span class="kw">Free market</span> vs <span class="kw">command economy</span></li></ul></div></div>
+      <div class="concept-card" style="--uc:#f97316"><div class="concept-title">Comparative Advantage</div><div class="concept-body"><ul><li><span class="kw">Absolute advantage</span> — produces MORE with the same amount of resources</li><li><span class="kw">Comparative advantage</span> — produces at LOWER opportunity cost</li><li>Specialize and trade based on comparative advantage — always mutually beneficial</li><li>Terms of trade must fall between both parties' opportunity costs</li><li><span class="kw">Diminishing returns</span> — adding more of one input yields smaller marginal gains</li></ul><div class="fpills"><span class="fp">Comp. Adv = Lower OC</span><span class="fp">Trade: between both OCs</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- M-U2 -->
+  <div id="micro-1" style="display:none">
+    <div class="info-banner" style="background:#431407"><div class="info-banner-title" style="color:#fed7aa">Unit 2 — Supply & Demand</div><div class="info-banner-body">Supply and demand is the engine of microeconomics. Markets clear at equilibrium (Qd = Qs). Price controls create surpluses or shortages and deadweight loss. Elasticity determines how sensitive buyers and sellers are to price changes — and who bears the burden of a tax.</div><div class="info-banner-tip">Consumer surplus = ½bh (triangle above price, below demand). Producer surplus = ½bh (triangle below price, above supply). DWL = triangle of lost surplus from inefficiency. Always use area formulas.</div></div>
+    <div class="graphs-row" style="grid-template-columns:1fr 1fr">
+      <div class="graph-card"><div class="graph-title">Supply & Demand</div><div class="graph-axes">Price vs. Quantity</div>
+        <svg viewBox="0 0 240 200"><defs><marker id="a5" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#333" stroke-width="1"/></marker></defs>
+          <line x1="30" y1="10" x2="30" y2="172" stroke="#333" stroke-width="1.5" marker-end="url(#a5)"/>
+          <line x1="30" y1="172" x2="218" y2="172" stroke="#333" stroke-width="1.5" marker-end="url(#a5)"/>
+          <text x="10" y="14" font-size="9" font-weight="700" fill="#333">P</text>
+          <text x="202" y="185" font-size="9" font-weight="700" fill="#333">Q</text>
+          <line x1="44" y1="158" x2="194" y2="26" stroke="#22c55e" stroke-width="2.2"/>
+          <text x="177" y="23" font-size="9" font-weight="700" fill="#22c55e">S</text>
+          <line x1="44" y1="28" x2="194" y2="160" stroke="#ef4444" stroke-width="2.2"/>
+          <text x="178" y="167" font-size="9" font-weight="700" fill="#ef4444">D</text>
+          <circle cx="119" cy="93" r="4" fill="#0f172a"/>
+          <line x1="30" y1="93" x2="119" y2="93" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <line x1="119" y1="93" x2="119" y2="172" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+          <text x="13" y="97" font-size="8" fill="#64748b">P*</text>
+          <text x="112" y="185" font-size="8" fill="#64748b">Q*</text>
+          <polygon points="30,28 119,93 30,93" fill="#bfdbfe" opacity="0.55"/>
+          <text x="52" y="66" font-size="9" fill="#1d4ed8" font-weight="700">CS</text>
+          <polygon points="30,158 119,93 30,93" fill="#bbf7d0" opacity="0.55"/>
+          <text x="52" y="132" font-size="9" fill="#16a34a" font-weight="700">PS</text>
+        </svg>
+      </div>
+      <div class="graph-card"><div class="graph-title">Elasticity Summary</div><div class="graph-axes">PED, PES, IED, XED</div>
+        <div style="width:100%;padding:2px 0">
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:8px">
+            <tr style="background:#f8faff"><th style="padding:5px 7px;border-bottom:1px solid #e2e8f0;color:#1e3a5f;text-align:left">Type</th><th style="padding:5px 7px;border-bottom:1px solid #e2e8f0;color:#1e3a5f;text-align:left">Formula</th><th style="padding:5px 7px;border-bottom:1px solid #e2e8f0;color:#1e3a5f;text-align:left">Sign tells you</th></tr>
+            <tr><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;font-weight:600">PED</td><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#3730a3">%ΔQ / %ΔP</td><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;color:#475569">Always negative (ignore sign)</td></tr>
+            <tr><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;font-weight:600">PES</td><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#3730a3">%ΔQs / %ΔP</td><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;color:#475569">Always positive</td></tr>
+            <tr><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;font-weight:600">IED</td><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;font-family:monospace;color:#3730a3">%ΔQ / %ΔIncome</td><td style="padding:4px 7px;border-bottom:1px solid #f1f5f9;color:#475569">+ = normal; − = inferior</td></tr>
+            <tr><td style="padding:4px 7px;font-weight:600">XED</td><td style="padding:4px 7px;font-family:monospace;color:#3730a3">%ΔQₐ / %ΔPᵦ</td><td style="padding:4px 7px;color:#475569">+ = substitutes; − = complements</td></tr>
+          </table>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+            <div style="padding:6px;background:#f0fdf4;border-radius:5px;border:1px solid #86efac;font-size:10px;text-align:center"><strong style="color:#16a34a">Elastic</strong><div style="color:#374151">|PED|&gt;1<br>P↑ → TR↓</div></div>
+            <div style="padding:6px;background:#fef9c3;border-radius:5px;border:1px solid #fde047;font-size:10px;text-align:center"><strong style="color:#854d0e">Unit Elastic</strong><div style="color:#374151">|PED|=1<br>TR constant</div></div>
+            <div style="padding:6px;background:#fff1f2;border-radius:5px;border:1px solid #fca5a5;font-size:10px;text-align:center"><strong style="color:#dc2626">Inelastic</strong><div style="color:#374151">|PED|&lt;1<br>P↑ → TR↑</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="concepts-row cols-3" style="margin-top:0">
+      <div class="concept-card" style="--uc:#f97b4f"><div class="concept-title">Supply & Demand Fundamentals</div><div class="concept-body"><ul><li><span class="kw">Law of demand</span> — price↑, Qd↓ (inverse); downward-sloping curve</li><li><span class="kw">Law of supply</span> — price↑, Qs↑ (direct); upward-sloping curve</li><li>Equilibrium: Qd = Qs; market naturally clears at equilibrium price</li><li><span class="kw">Surplus</span> (Qs&gt;Qd) → price falls; <span class="kw">Shortage</span> (Qd&gt;Qs) → price rises</li><li>Indeterminate equilibrium when both supply AND demand shift simultaneously</li></ul><div class="fpills"><span class="fp">CS = ½bh</span><span class="fp">PS = ½bh</span><span class="fp">TS = CS + PS</span></div></div></div>
+      <div class="concept-card" style="--uc:#f97b4f"><div class="concept-title">Price Controls & DWL</div><div class="concept-body"><ul><li><span class="kw">Price floor</span> — minimum price ABOVE equilibrium → surplus (Qs &gt; Qd)</li><li><span class="kw">Price ceiling</span> — maximum price BELOW equilibrium → shortage (Qd &gt; Qs)</li><li>Both controls create <span class="kw">deadweight loss</span> — total surplus reduced</li><li>DWL = triangle of lost CS + PS from foregone transactions</li><li><span class="kw">Tariff</span>: domestic PS↑, CS↓, gov revenue↑, net DWL; <span class="kw">Quota</span>: same but no gov revenue</li></ul></div></div>
+      <div class="concept-card" style="--uc:#f97b4f"><div class="concept-title">Total Revenue (TR) Test</div><div class="concept-body"><ul><li>TR = Price × Quantity</li><li>P↑ and TR↑ → demand is <span class="kw">inelastic</span> (|PED| &lt; 1)</li><li>P↑ and TR↓ → demand is <span class="kw">elastic</span> (|PED| &gt; 1)</li><li>P↑ and TR unchanged → <span class="kw">unit elastic</span> (|PED| = 1)</li><li>Determinants of PED: number of substitutes, proportion of income, necessity vs luxury, time horizon</li></ul><div class="fpills"><span class="fp">PED = %ΔQ / %ΔP</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- M-U3 -->
+  <div id="micro-2" style="display:none">
+    <div class="info-banner" style="background:#052e16"><div class="info-banner-title" style="color:#86efac">Unit 3 — Production, Cost & Perfect Competition</div><div class="info-banner-body">Profit is maximized where MR = MC — this rule applies to ALL market structures. In perfect competition, P = MR = AR (firm is a price taker). Know the cost curves and their relationships. The shutdown rule, break-even point, and long-run zero-profit equilibrium are the most tested concepts.</div><div class="info-banner-tip">Shutdown: P &lt; AVC → stop immediately (can't cover variable costs). P &gt; AVC but &lt; ATC → operate short run (covering VC), exit long run. P &gt; ATC → economic profit → other firms enter until P = min ATC.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#10b981"><div class="concept-title">Cost Structure</div><div class="concept-body"><ul><li><span class="kw">TC</span> = Fixed Costs (constant, don't change with Q) + Variable Costs (increase with Q)</li><li><span class="kw">MC</span> = ΔTC/ΔQ — cost of one more unit; intersects ATC and AVC at their minimums</li><li><span class="kw">ATC</span> = TC/Q; <span class="kw">AVC</span> = VC/Q; <span class="kw">AFC</span> = FC/Q (falls continuously)</li><li><span class="kw">Economic profit</span> = TR − (explicit + implicit costs) — includes opportunity costs</li><li>Normal profit = zero economic profit = TR covers all costs including OC</li></ul><div class="fpills"><span class="fp">MC = ΔTC/ΔQ</span><span class="fp">Profit = TR − TC</span><span class="fp">ATC = AVC + AFC</span></div></div></div>
+      <div class="concept-card" style="--uc:#10b981"><div class="concept-title">Perfect Competition Rules</div><div class="concept-body"><ul><li>Many firms, identical products, free entry/exit, all firms are <span class="kw">price takers</span></li><li>P = MR = AR in perfect competition (flat demand curve for each firm)</li><li><span class="kw">Profit max:</span> produce where MR = MC</li><li>P &gt; ATC → profit; AVC &lt; P &lt; ATC → loss, keep operating SR; P &lt; AVC → shut down</li><li>LR: zero economic profit; P = min ATC (entry/exit eliminates profit/loss)</li><li><span class="kw">Allocative eff:</span> P = MC | <span class="kw">Productive eff:</span> P = min ATC (LR only)</li></ul><div class="fpills"><span class="fp">Profit Max: MR=MC</span><span class="fp">Shutdown: P&lt;AVC</span><span class="fp">LR: P=min ATC</span></div></div></div>
+      <div class="concept-card" style="--uc:#10b981"><div class="concept-title">Economies of Scale (Long Run)</div><div class="concept-body"><ul><li><span class="kw">LRATC</span> — envelope of all possible short-run ATC curves</li><li><span class="kw">Economies of scale</span> — LRATC falls as output ↑ (bigger = cheaper per unit)</li><li><span class="kw">Constant returns to scale</span> — LRATC flat (scale doesn't matter)</li><li><span class="kw">Diseconomies of scale</span> — LRATC rises as output ↑ (too big = inefficient)</li><li>Short run: at least one input fixed. Long run: all inputs variable; firms enter/exit</li></ul></div></div>
+    </div>
+  </div>
+
+  <!-- M-U4 -->
+  <div id="micro-3" style="display:none">
+    <div class="info-banner" style="background:#4a044e"><div class="info-banner-title" style="color:#f0abfc">Unit 4 — Imperfect Competition</div><div class="info-banner-body">Imperfect competitors are price makers — they face downward-sloping demand curves and set MR below price. Monopolies restrict output, creating DWL. Monopolistic competitors earn profit in the SR but zero profit in the LR. Oligopolies are strategic — game theory governs their behavior.</div><div class="info-banner-tip">For ALL imperfect competitors: profit max is still MR = MC. Then find price by going UP to the DEMAND CURVE (not MR) at that quantity. MR is always below demand for a downward-sloping demand firm.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#ec4899"><div class="concept-title">Monopoly</div><div class="concept-body"><ul><li>Single seller, high barriers to entry, price maker; MR &lt; P always</li><li>Profit max: MR = MC → find Q* → go UP to demand curve for P*</li><li>Monopoly: Q &lt; competitive, P &gt; competitive → DWL created (triangle)</li><li><span class="kw">Price discrimination</span> — charge each buyer max WTP → MR = D → DWL eliminated</li><li><span class="kw">Natural monopoly</span> — high fixed costs; only 1 firm is economically viable</li><li>Regulation: P = ATC (fair return, no DWL subsidy needed) or P = MC (allocative eff, needs subsidy)</li></ul><div class="fpills"><span class="fp">MR &lt; D (always)</span><span class="fp">Profit: Q where MR=MC, P from D</span></div></div></div>
+      <div class="concept-card" style="--uc:#ec4899"><div class="concept-title">Monopolistic Competition</div><div class="concept-body"><ul><li>Many firms, differentiated products (brand/style/quality), low barriers to entry</li><li>Each firm has downward-sloping demand (brand loyalty gives some price power)</li><li><span class="kw">SR:</span> can earn economic profit (like monopoly, produce at MR = MC)</li><li><span class="kw">LR:</span> new entrants → each firm's demand shifts left → zero economic profit</li><li>LR: P = ATC but P &gt; MC → allocatively inefficient; excess capacity exists</li></ul></div></div>
+      <div class="concept-card" style="--uc:#ec4899"><div class="concept-title">Oligopoly & Game Theory</div><div class="concept-body"><ul><li><span class="kw">Oligopoly</span> — few large interdependent firms; each firm's decisions affect others</li><li>High barriers to entry; products may be identical or differentiated</li><li><span class="kw">Dominant strategy</span> — best choice regardless of what rival does</li><li><span class="kw">Nash equilibrium</span> — no player improves payoff by changing strategy unilaterally</li><li><span class="kw">Collusion</span> — firms cooperate to act as a monopoly; illegal in the US (antitrust)</li><li>Prisoner's dilemma: dominant strategy leads to suboptimal outcome for both</li></ul><div class="fpills"><span class="fp">Nash = No player can improve unilaterally</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- M-U5 -->
+  <div id="micro-4" style="display:none">
+    <div class="info-banner" style="background:#451a03"><div class="info-banner-title" style="color:#fcd34d">Unit 5 — Factor Markets</div><div class="info-banner-body">Factor markets are where firms buy inputs like labor and capital. Demand for labor is DERIVED from demand for output — firms hire labor to produce goods consumers want. Profit-maximizing firms hire until MRP = MRC (wage in competitive markets). Monopsonists underpay and underhire relative to competitive markets.</div><div class="info-banner-tip">MRP = Marginal Product × Output Price. The MRP curve IS the firm's labor demand curve. Hire until MRP = wage (MRC). When workers are added, MP falls due to diminishing returns, so MRP falls too.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#f59e0b"><div class="concept-title">Labor Demand & Derived Demand</div><div class="concept-body"><ul><li>Factor market product = <span class="kw">labor</span>; demand from firms; supply from workers</li><li><span class="kw">Derived demand</span> — labor is demanded only because output is demanded</li><li><span class="kw">MRP</span> = Marginal Product × Output Price = firm's labor demand curve</li><li>Competitive factor market: firm is <span class="kw">wage taker</span>; wage = MRC (market-determined)</li><li>Hire until MRP = MRC = wage (profit-maximization rule for labor)</li><li>Workers added → MP↓ → MRP↓ (diminishing returns in production)</li></ul><div class="fpills"><span class="fp">MRP = MP × P</span><span class="fp">Hire until MRP = MRC (wage)</span></div></div></div>
+      <div class="concept-card" style="--uc:#f59e0b"><div class="concept-title">Monopsony</div><div class="concept-body"><ul><li><span class="kw">Monopsony</span> — single buyer of labor (one employer, many workers)</li><li>Must raise wage for ALL workers to hire more → MC of labor rises steeply</li><li>Monopsony: MC of labor = 2× the slope of the labor supply curve</li><li>Outcome: fewer workers hired at lower wages than competitive market</li><li>DWL created — workers who would work for the market wage are unemployed</li><li>Min wage above monopsony wage can INCREASE both employment and wages</li></ul><div class="fpills"><span class="fp">MCL slope = 2 × S curve slope</span></div></div></div>
+      <div class="concept-card" style="--uc:#f59e0b"><div class="concept-title">Unions & Labor Markets</div><div class="concept-body"><ul><li>Goal: defend and improve worker wages, benefits, and conditions</li><li><span class="kw">Negotiate higher wages</span> — directly bargain with employers (collective bargaining)</li><li><span class="kw">Increase demand for labor</span> — lobbying, featherbedding, restricting imports</li><li><span class="kw">Decrease supply of labor</span> — licensing requirements, closed-shop agreements</li><li>Higher union wages may reduce employment (movement up the labor demand curve)</li><li>In monopsony, unions can raise wages WITHOUT reducing employment</li></ul></div></div>
+    </div>
+  </div>
+
+  <!-- M-U6 -->
+  <div id="micro-5" style="display:none">
+    <div class="info-banner" style="background:#2e1065"><div class="info-banner-title" style="color:#c4b5fd">Unit 6 — Market Failure & Role of Government</div><div class="info-banner-body">Markets fail when allocative efficiency is not achieved. Externalities cause over- or under-production. Public goods suffer from the free-rider problem — markets underprovide them. Government intervention (taxes, subsidies, regulations) can restore efficiency but may also cause government failure.</div><div class="info-banner-tip">Negative externality → overproduction (MSC &gt; MPC at market Q) → Pigouvian tax equal to MEC shifts supply left to efficient Q. Positive externality → underproduction (MSB &gt; MPB) → per-unit subsidy shifts demand or supply right to efficient Q.</div></div>
+    <div class="concepts-row cols-3">
+      <div class="concept-card" style="--uc:#8b5cf6"><div class="concept-title">Externalities</div><div class="concept-body"><ul><li><span class="kw">Externality</span> — indirect cost or benefit imposed on a third party not in the transaction</li><li><span class="kw">Negative externality</span> → MSC &gt; MPC → overallocation (too much produced)</li><li>Correct negative: Pigouvian tax, price floor, regulation/quantity quota</li><li><span class="kw">Positive externality</span> → MSB &gt; MPB → underallocation (too little produced)</li><li>Correct positive: per-unit subsidy, gov provision, vouchers</li><li>Efficient Q: where <span class="kw">MSC = MSB</span> (social optimum)</li></ul><div class="fpills"><span class="fp">MSC = MPC + MEC</span><span class="fp">MSB = MPB + MEB</span></div></div></div>
+      <div class="concept-card" style="--uc:#8b5cf6"><div class="concept-title">Public Goods & Free Riders</div><div class="concept-body"><ul><li><span class="kw">Public good</span> — non-rival (one person's use doesn't reduce availability) AND non-excludable</li><li><span class="kw">Common resource</span> — rival but non-excludable (overconsumption → tragedy of commons)</li><li><span class="kw">Free rider</span> — benefits from public good without paying → market underprovides</li><li><span class="kw">Market failure</span> — allocative efficiency not achieved; sources: externalities, public goods, imperfect competition, imperfect information</li><li><span class="kw">Antitrust laws</span> — restrict monopoly power (Sherman Act, Clayton Act)</li></ul></div></div>
+      <div class="concept-card" style="--uc:#8b5cf6"><div class="concept-title">Income Inequality</div><div class="concept-body"><ul><li><span class="kw">Lorenz curve</span> — plots cumulative % of income vs cumulative % of population</li><li>Perfect equality = 45° diagonal line; actual distribution bows below it</li><li><span class="kw">Gini coefficient</span> = area between Lorenz curve and equality line ÷ total triangle area</li><li>Gini = 0 → perfect equality; Gini = 1 → one person has all income</li><li>Redistribution policies: progressive taxes, transfer payments, public services</li></ul><div class="fpills"><span class="fp">Gini: 0 = equal, 1 = unequal</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="summary-row">
+    <div class="summary-card" style="--uc:#10b981"><div class="summary-title">Profit Max Rule</div><div class="summary-body">MR = MC for ALL market structures. Find Q at MR=MC, then go UP to demand curve for price.</div></div>
+    <div class="summary-card" style="--uc:#f97b4f"><div class="summary-title">Perfect Competition LR</div><div class="summary-body">P = MR = MC = min ATC. Zero economic profit. Both allocatively and productively efficient.</div></div>
+    <div class="summary-card" style="--uc:#ec4899"><div class="summary-title">Monopoly vs. Competition</div><div class="summary-body">Monopoly: Q lower, P higher, DWL exists. Price discrimination eliminates DWL (MR=D).</div></div>
+    <div class="summary-card" style="--uc:#f59e0b"><div class="summary-title">Factor Market Rule</div><div class="summary-body">Hire until MRP = MRC. MRP = MP × P. Monopsony: underhires at lower wage. MCL = 2×S slope.</div></div>
+    <div class="summary-card" style="--uc:#8b5cf6"><div class="summary-title">Externality Fix</div><div class="summary-body">Negative → tax equal to MEC. Positive → subsidy equal to MEB. Efficient Q where MSC = MSB.</div></div>
+    <div class="summary-card" style="--uc:#f97316"><div class="summary-title">Shutdown Rule</div><div class="summary-body">P &lt; AVC: shut down now. AVC &lt; P &lt; ATC: operate SR, exit LR. P &gt; ATC: economic profit, firms enter.</div></div>
+  </div>
+
+  <div class="tips-bar">
+    <div class="tips-head">⚡ AP Micro Exam Tips</div>
+    <div class="tips-grid">
+      <div class="tip"><strong>Draw Cost Curves</strong>Know MC, ATC, AVC, AFC and their relationships cold. MC crosses ATC and AVC at their minimums. Profit max is MR=MC — then go to demand curve for price. This applies to every market structure.</div>
+      <div class="tip"><strong>Comparative Advantage</strong>Cross-multiply to find OC. Whichever country has lower OC (input) or higher output per resource = comparative advantage for that good. Use this as a quick double-check.</div>
+      <div class="tip"><strong>Area Formulas</strong>CS, PS, and DWL are triangles: A = ½bh. You will calculate these from graph coordinates on FRQs. Practice reading coordinates and applying the formula — easy points every year.</div>
+      <div class="tip"><strong>Stay Textbook</strong>Real-world exceptions don't exist on this exam. MR=MC is always profit max. P&lt;AVC is always shutdown. P=min ATC is always LR equilibrium. Follow the model exactly — not your intuition.</div>
+    </div>
+  </div>
+
+</div><!-- /micro -->
+
+<script>
+  function showSubject(s) {
+    ['macro','micro'].forEach(id => {
+      document.getElementById('subj-'+id).classList.remove('active');
+      document.getElementById('btn-'+id).className = 'switch-btn';
+    });
+    document.getElementById('subj-'+s).classList.add('active');
+    document.getElementById('btn-'+s).className = 'switch-btn on-'+s;
+  }
+
+  function sel(subject, idx, el) {
+    document.querySelectorAll('#subj-'+subject+' .unit-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    for (let i = 0; i < 6; i++) {
+      const p = document.getElementById(subject+'-'+i);
+      if (p) p.style.display = (i === idx) ? '' : 'none';
+    }
+  }
+</script>
+</body>
+</html>
